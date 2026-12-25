@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>配合己用工具包 · Personal Web App Atlas</title>
+  <meta name="description" content="零框架、資料驅動的個人 Web App 收納與快速啟動圖鑑，支援雙向關聯索引、快捷全域搜尋、本地收藏與 GitHub Actions 自動縮圖。">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2315352d'/%3E%3Crect x='3' y='3' width='58' height='58' rx='13' fill='none' stroke='%23e2bd78' stroke-width='2.5' stroke-opacity='0.75'/%3E%3Ctext x='32' y='43' text-anchor='middle' fill='%23e2bd78' font-size='32' font-family='sans-serif'%3E%E2%9D%96%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/style.css?v=02bf538a">
+  <link rel="stylesheet" href="./assets/brand/home.css?v=02bf538a">
+</head>
+<body data-locale="zh-Hant" data-root="./" data-msg-v="3c3fce81" data-atlas-v="0137282d">
+  <a class="skip-link" href="#main">跳至主要內容</a>
+  <div class="mobile-shade" aria-hidden="true"></div>
+
+  <aside id="site-nav" class="sidebar" aria-label="側邊導覽">
+    <div class="sidebar-top">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true">❖</span>
+        <span class="brand-text">
+          <span>配合己用工具包</span>
+          <small>Web App Atlas</small>
+        </span>
+      </a>
+      <button type="button" class="sidebar-close" data-close-nav aria-label="關閉導覽選單">✕</button>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="主導覽">
+      <a class="nav-link is-active" href="./" aria-current="page">
+        <span class="nav-link-main"><span class="nav-ico" aria-hidden="true">◈</span><span>首頁總覽</span></span>
+      </a>
+      <a class="nav-link" href="./catalog/">
+        <span class="nav-link-main"><span class="nav-ico" aria-hidden="true">▦</span><span>全部圖鑑</span></span>
+        <span class="nav-count" data-nav-count="all">0</span>
+      </a>
+      <a class="nav-link" href="./catalog/?fav=1">
+        <span class="nav-link-main"><span class="nav-ico" aria-hidden="true">★</span><span>我的最愛</span></span>
+        <span class="nav-count" data-nav-count="fav">0</span>
+      </a>
+      <a class="nav-link" href="./catalog/?sort=recent-used">
+        <span class="nav-link-main"><span class="nav-ico" aria-hidden="true">◷</span><span>最近使用</span></span>
+        <span class="nav-count" data-nav-count="recent">0</span>
+      </a>
+    </nav>
+
+    <details class="sidebar-regions" open>
+      <summary>依分類快速瀏覽</summary>
+      <div class="sidebar-list" id="sidebar-categories"></div>
+    </details>
+
+    <details class="sidebar-regions">
+      <summary>依技術棧篩選</summary>
+      <div class="sidebar-list" id="sidebar-stacks"></div>
+    </details>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-meta-row">
+        <span id="sidebar-version">資料版本 v1.0.0</span>
+        <span id="sidebar-sync-badge" class="sync-badge">本地模式</span>
+      </div>
+      <div class="sidebar-footer-actions">
+        <button type="button" class="sidebar-btn" data-open-backup>備份 / 匯出</button>
+        <button type="button" class="sidebar-btn" data-open-sync>GitHub 同步</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <button type="button" class="menu-toggle" data-toggle-nav aria-controls="site-nav" aria-expanded="false" aria-label="開啟導覽選單">☰</button>
+
+      <div class="omnibox-wrap" id="omnibox-root">
+        <div class="omnibox-field">
+          <span class="omnibox-icon" aria-hidden="true">⌕</span>
+          <input
+            type="search"
+            id="global-search-input"
+            class="omnibox-input"
+            placeholder="搜尋名稱、網域、標籤或別名…"
+            autocomplete="off"
+            aria-label="全域搜尋工具"
+            aria-expanded="false"
+            aria-controls="omnibox-results"
+          >
+          <span class="omnibox-kbd" aria-hidden="true">
+            <kbd class="kbd">/</kbd>
+            <kbd class="kbd">⌘K</kbd>
+          </span>
+        </div>
+        <div id="omnibox-results" class="omnibox-results" role="listbox" aria-label="搜尋結果" hidden></div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="mode-toggle" id="card-mode-toggle" title="切換點擊卡片主體的預設行為">
+          <span aria-hidden="true">⇄</span>
+          <span class="mode-toggle-text" id="card-mode-label">點卡片：新分頁</span>
+        </button>
+        <button type="button" class="btn btn-gold" data-open-add>+ 新增 App</button>
+      </div>
+    </header>
+
+    <main id="main">
+      <div id="home-page">
+        <section class="brand-hero" aria-labelledby="hero-heading">
+          <div class="hero-inner">
+            <p class="hero-eyebrow" id="hero-eyebrow">PERSONAL WEB APP ATLAS</p>
+            <h1 class="hero-title" id="hero-heading">配合己用工具包</h1>
+            <p class="hero-subtitle" id="hero-subtitle">為自己量身打造的靜態 Web App 圖鑑與快速啟動台，將散落在書籤列的順手工具統一整理、標籤串聯、自動截圖與健康檢查。</p>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-gold" data-open-add>+ 新增工具</button>
+              <a class="btn btn-hero-ghost" href="./catalog/">瀏覽全部圖鑑</a>
+              <a class="btn btn-hero-ghost" href="./catalog/?fav=1">查看我的最愛</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="bento-grid" id="home-bento" aria-label="圖鑑統計概覽">
+          <a class="bento-card tone-emerald" href="./catalog/">
+            <span class="bento-label">總收錄工具</span>
+            <span class="bento-value" data-stat="total">—</span>
+            <span class="bento-foot"><span class="bento-arrow" aria-hidden="true">↗</span><span>瀏覽完整圖鑑</span></span>
+          </a>
+          <a class="bento-card tone-emerald" href="./catalog/?status=online">
+            <span class="bento-label">運行中健康數</span>
+            <span class="bento-value" data-stat="online">—</span>
+            <span class="bento-foot"><span class="bento-arrow" aria-hidden="true">↗</span><span>檢視可用狀態</span></span>
+          </a>
+          <a class="bento-card" href="./catalog/?fav=1">
+            <span class="bento-label">我的最愛</span>
+            <span class="bento-value" data-stat="favorites">—</span>
+            <span class="bento-foot"><span class="bento-arrow" aria-hidden="true">↗</span><span>前往置頂清單</span></span>
+          </a>
+          <a class="bento-card" href="./catalog/">
+            <span class="bento-label">工具分類</span>
+            <span class="bento-value" data-stat="categories">—</span>
+            <span class="bento-foot"><span class="bento-arrow" aria-hidden="true">↗</span><span>依分類探索</span></span>
+          </a>
+        </section>
+
+        <section class="section" aria-labelledby="quick-pills-heading">
+          <div class="section-head">
+            <div>
+              <h2 id="quick-pills-heading">依分類快速篩選</h2>
+            </div>
+            <a class="section-link" href="./catalog/">檢視全部篩選 →</a>
+          </div>
+          <div class="quick-pills" id="home-quick-pills"></div>
+        </section>
+
+        <section class="section" aria-labelledby="pinned-heading">
+          <div class="section-head">
+            <div>
+              <h2 id="pinned-heading">置頂最愛工具</h2>
+              <p class="section-sub">點星號可即時置頂或取消置頂，狀態儲存於本機瀏覽器。</p>
+            </div>
+            <a class="section-link" href="./catalog/?fav=1">管理全部最愛 →</a>
+          </div>
+          <div class="cards-grid" id="home-pinned-grid"></div>
+        </section>
+
+        <section class="section" id="home-recent-section" aria-labelledby="recent-heading" hidden>
+          <div class="section-head">
+            <div>
+              <h2 id="recent-heading">最近使用</h2>
+            </div>
+            <a class="section-link" href="./catalog/?sort=recent-used">完整使用紀錄 →</a>
+          </div>
+          <div class="recent-strip" id="home-recent-strip"></div>
+        </section>
+
+        <section class="section" aria-labelledby="collections-heading">
+          <div class="section-head">
+            <div>
+              <h2 id="collections-heading">工具鏈合集</h2>
+              <p class="section-sub">免跳頁直接展開子工具清單，一鍵啟動整套工作流。</p>
+            </div>
+          </div>
+          <div class="collections-grid" id="home-collections"></div>
+        </section>
+
+        <section class="section" aria-labelledby="featured-heading">
+          <div class="section-head">
+            <div>
+              <h2 id="featured-heading">精選推薦工具</h2>
+              <p class="section-sub">涵蓋多元技術棧與分類的代表性 Web App。</p>
+            </div>
+            <a class="section-link" href="./catalog/">進入完整圖鑑 →</a>
+          </div>
+          <div class="cards-grid" id="home-featured-grid"></div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <span id="footer-note">配合己用工具包 · 靜態個人工具圖鑑</span>
+      <div class="site-footer-links">
+        <a href="./catalog/">全部圖鑑</a>
+        <a href="./catalog/?fav=1">我的最愛</a>
+        <button type="button" class="btn btn-ghost btn-sm" data-open-sync>同步設定</button>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="./assets/app.mjs?v=7771b5da"></script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>全部圖鑑 · 配合己用工具包</title>
+  <meta name="description" content="依分類、標籤、技術棧、合集、收藏與健康狀態多維度篩選個人 Web App 圖鑑，支援網址雙向同步與縮圖/清單切換。">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2315352d'/%3E%3Crect x='3' y='3' width='58' height='58' rx='13' fill='none' stroke='%23e2bd78' stroke-width='2.5' stroke-opacity='0.75'/%3E%3Ctext x='32' y='43' text-anchor='middle' fill='%23e2bd78' font-size='32' font-family='sans-serif'%3E%E2%9D%96%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/style.css?v=02bf538a">
+  <link rel="stylesheet" href="../assets/brand/home.css?v=02bf538a">
+</head>
+<body data-locale="zh-Hant" data-root="../" data-msg-v="3c3fce81" data-atlas-v="0137282d">
+  <a class="skip-link" href="#main">跳至主要內容</a>
+  <div class="mobile-shade" aria-hidden="true"></div>
+
+  <aside id="site-nav" class="sidebar" aria-label="側邊導覽">
+    <div class="sidebar-top">
+      <a class="brand" href="../">
+        <span class="brand-mark" aria-hidden="true">❖</span>
+        <span class="brand-text">
+          <span>配合己用工具包</span>
+          <small>Web App Atlas</small>
+        </span>
+      </a>
+      <button type="button" class="sidebar-close" data-close-nav aria-label="關閉導覽選單">✕</button>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="主導覽">
+      <a class="nav-link" href="../">
+        <span class="nav-link-main"><span class="nav-ico" aria-hidden="true">◈</span><span>首頁總覽</span></span>
+      </a>
+      <a class="nav-link is-active" href="../catalog/" aria-current="page">
+        <span class="nav-link-main"><span class="nav-ico" aria-hidden="true">▦</span><span>全部圖鑑</span></span>
+        <span class="nav-count" data-nav-count="all">0</span>
+      </a>
+      <a class="nav-link" href="../catalog/?fav=1">
+        <span class="nav-link-main"><span class="nav-ico" aria-hidden="true">★</span><span>我的最愛</span></span>
+        <span class="nav-count" data-nav-count="fav">0</span>
+      </a>
+      <a class="nav-link" href="../catalog/?sort=recent-used">
+        <span class="nav-link-main"><span class="nav-ico" aria-hidden="true">◷</span><span>最近使用</span></span>
+        <span class="nav-count" data-nav-count="recent">0</span>
+      </a>
+    </nav>
+
+    <details class="sidebar-regions" open>
+      <summary>依分類快速瀏覽</summary>
+      <div class="sidebar-list" id="sidebar-categories"></div>
+    </details>
+
+    <details class="sidebar-regions">
+      <summary>依技術棧篩選</summary>
+      <div class="sidebar-list" id="sidebar-stacks"></div>
+    </details>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-meta-row">
+        <span id="sidebar-version">資料版本 v1.0.0</span>
+        <span id="sidebar-sync-badge" class="sync-badge">本地模式</span>
+      </div>
+      <div class="sidebar-footer-actions">
+        <button type="button" class="sidebar-btn" data-open-backup>備份 / 匯出</button>
+        <button type="button" class="sidebar-btn" data-open-sync>GitHub 同步</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <button type="button" class="menu-toggle" data-toggle-nav aria-controls="site-nav" aria-expanded="false" aria-label="開啟導覽選單">☰</button>
+
+      <div class="omnibox-wrap" id="omnibox-root">
+        <div class="omnibox-field">
+          <span class="omnibox-icon" aria-hidden="true">⌕</span>
+          <input
+            type="search"
+            id="global-search-input"
+            class="omnibox-input"
+            placeholder="搜尋名稱、網域、標籤或別名…"
+            autocomplete="off"
+            aria-label="全域搜尋工具"
+            aria-expanded="false"
+            aria-controls="omnibox-results"
+          >
+          <span class="omnibox-kbd" aria-hidden="true">
+            <kbd class="kbd">/</kbd>
+            <kbd class="kbd">⌘K</kbd>
+          </span>
+        </div>
+        <div id="omnibox-results" class="omnibox-results" role="listbox" aria-label="搜尋結果" hidden></div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="mode-toggle" id="card-mode-toggle" title="切換點擊卡片主體的預設行為">
+          <span aria-hidden="true">⇄</span>
+          <span class="mode-toggle-text" id="card-mode-label">點卡片：新分頁</span>
+        </button>
+        <button type="button" class="btn btn-gold" data-open-add>+ 新增 App</button>
+      </div>
+    </header>
+
+    <main id="main">
+      <div id="catalog-page">
+        <div class="page-header">
+          <h1 id="catalog-title">全部工具圖鑑</h1>
+          <p id="catalog-subtitle">支援多條件組合過濾與網址即時同步，複製網址即可分享完全相同的視圖。</p>
+        </div>
+
+        <section class="catalog-toolbar" aria-label="圖鑑篩選與排序工具列">
+          <div class="toolbar-row">
+            <input type="search" id="filter-q" class="toolbar-input" placeholder="關鍵字、網域、標籤、技術棧或別名…">
+            <select id="filter-category" class="toolbar-select" aria-label="篩選分類">
+              <option value="">全部分類</option>
+            </select>
+            <select id="filter-stack" class="toolbar-select" aria-label="篩選技術棧">
+              <option value="">全部技術棧</option>
+            </select>
+            <select id="filter-status" class="toolbar-select" aria-label="篩選狀態">
+              <option value="">全部狀態</option>
+              <option value="online">運行正常</option>
+              <option value="checking">待檢查</option>
+              <option value="offline">連線異常</option>
+            </select>
+          </div>
+          <div class="toolbar-row">
+            <button type="button" id="filter-fav" class="toolbar-toggle" aria-pressed="false">★ 只看最愛</button>
+            <select id="filter-sort" class="toolbar-select" aria-label="排序方式">
+              <option value="recommended">推薦排序</option>
+              <option value="frequent">最常使用</option>
+              <option value="recent-used">最近開啟</option>
+              <option value="newest">最近新增</option>
+              <option value="name">名稱排序</option>
+            </select>
+            <button type="button" id="filter-reset" class="btn btn-secondary btn-sm">重設篩選</button>
+            <div class="view-switch" role="group" aria-label="視圖模式">
+              <button type="button" class="view-btn" data-view-btn="grid" aria-pressed="true">▦ 縮圖網格</button>
+              <button type="button" class="view-btn" data-view-btn="list" aria-pressed="false">☰ 緊湊清單</button>
+            </div>
+          </div>
+          <div class="active-filters" id="catalog-active-filters" hidden></div>
+        </section>
+
+        <div class="catalog-status-row">
+          <span id="catalog-count" aria-live="polite">載入中…</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="catalog-copy-url">複製目前篩選網址</button>
+        </div>
+
+        <div class="cards-grid" id="catalog-grid" data-view="grid"></div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <span id="footer-note">配合己用工具包 · 靜態個人工具圖鑑</span>
+      <div class="site-footer-links">
+        <a href="../">首頁總覽</a>
+        <a href="../catalog/?fav=1">我的最愛</a>
+        <button type="button" class="btn btn-ghost btn-sm" data-open-sync>同步設定</button>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="../assets/app.mjs?v=7771b5da"></script>
+</body>
+</html>

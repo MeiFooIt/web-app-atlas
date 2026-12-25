@@ -1,0 +1,318 @@
+/* ==========================================================================
+   配合己用工具包 · 品牌視覺層 (Brand Layer: 深墨綠 × 暖金典藏圖鑑風)
+   日後換皮只需替換本檔與 :root 變數，無須更動核心引擎
+   ========================================================================== */
+
+/* ---------- 元件 1：漸層遮罩 Hero Banner ---------- */
+.brand-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  padding: 36px 34px;
+  color: #fffaf0;
+  background:
+    radial-gradient(circle at 88% 20%, rgba(226, 189, 120, 0.28) 0%, rgba(226, 189, 120, 0.06) 36%, transparent 62%),
+    radial-gradient(circle at 72% 90%, rgba(45, 138, 94, 0.34) 0%, transparent 56%),
+    linear-gradient(125deg, #102a23 0%, #194438 56%, #245b4a 100%);
+  border: 1px solid rgba(226, 189, 120, 0.28);
+  box-shadow: 0 18px 42px rgba(16, 42, 35, 0.16), inset 0 1px 0 rgba(255, 246, 224, 0.18);
+}
+
+.brand-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.18;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.55'/%3E%3C/svg%3E");
+}
+
+.brand-hero::after {
+  content: "";
+  position: absolute;
+  right: -60px;
+  top: -70px;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  border: 1px solid rgba(226, 189, 120, 0.24);
+  box-shadow: inset 0 0 0 36px rgba(226, 189, 120, 0.04);
+  pointer-events: none;
+}
+
+.hero-inner {
+  position: relative;
+  z-index: 1;
+  max-width: 720px;
+}
+
+.hero-eyebrow {
+  margin: 0 0 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+}
+
+.hero-title {
+  margin: 0;
+  font-size: clamp(1.85rem, 3.2vw, 2.55rem);
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  color: #fffaf0;
+}
+
+.hero-subtitle {
+  margin: 12px 0 0;
+  max-width: 58ch;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: rgba(244, 247, 245, 0.86);
+}
+
+.hero-actions {
+  margin-top: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.btn-hero-ghost {
+  background: rgba(255, 255, 255, 0.11);
+  color: #fffaf0;
+  border-color: rgba(255, 255, 255, 0.26);
+  backdrop-filter: blur(8px);
+}
+
+.btn-hero-ghost:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(226, 189, 120, 0.56);
+  color: #ffffff;
+}
+
+/* ---------- 元件 2：Bento 統計入口卡 ---------- */
+.bento-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.bento-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 128px;
+  padding: 18px 18px 16px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  box-shadow: 0 2px 6px rgba(21, 53, 45, 0.04);
+  transition: transform 0.2s var(--ease), box-shadow 0.22s var(--ease), border-color 0.18s var(--ease);
+}
+
+.bento-card::before {
+  content: "";
+  position: absolute;
+  right: -28px;
+  bottom: -28px;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(199, 152, 75, 0.18) 0%, rgba(199, 152, 75, 0.02) 70%);
+  pointer-events: none;
+}
+
+.bento-card.tone-emerald::before {
+  background: radial-gradient(circle, rgba(38, 107, 87, 0.18) 0%, rgba(38, 107, 87, 0.02) 70%);
+}
+
+.bento-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(199, 152, 75, 0.52);
+  box-shadow: 0 10px 24px rgba(21, 53, 45, 0.09);
+  color: var(--ink);
+}
+
+.bento-label {
+  position: relative;
+  z-index: 1;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.bento-value {
+  position: relative;
+  z-index: 1;
+  margin-top: 6px;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  color: var(--green-deep);
+}
+
+.bento-foot {
+  position: relative;
+  z-index: 1;
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--green);
+}
+
+.bento-arrow {
+  display: inline-block;
+  color: var(--gold);
+  transition: transform 0.18s var(--ease);
+}
+
+.bento-card:hover .bento-arrow {
+  transform: translate(2px, -2px);
+}
+
+/* ---------- 卡片暖金頂光微飾 ---------- */
+.atlas-card {
+  position: relative;
+}
+
+.atlas-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 15px;
+  pointer-events: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.atlas-card:hover {
+  border-color: rgba(199, 152, 75, 0.45);
+}
+
+/* ---------- 品牌 Toast 通知 ---------- */
+.brand-toast-stack {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 1500;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: min(380px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+body.modal-open .brand-toast-stack {
+  top: auto;
+  right: auto;
+  bottom: 20px;
+  left: 20px;
+}
+
+.brand-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 15px;
+  border-radius: 12px;
+  background: var(--green-deep);
+  color: #fffaf0;
+  border: 1px solid rgba(226, 189, 120, 0.36);
+  box-shadow: 0 14px 32px rgba(13, 33, 28, 0.28);
+  font-size: 0.88rem;
+  line-height: 1.45;
+  transform: translateY(10px);
+  opacity: 0;
+  transition: transform 0.22s var(--ease), opacity 0.22s var(--ease);
+}
+
+.brand-toast.is-visible {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.brand-toast.is-success {
+  border-color: rgba(98, 197, 145, 0.65);
+}
+
+.brand-toast.is-warn {
+  border-color: rgba(235, 181, 102, 0.72);
+}
+
+.brand-toast.is-error {
+  background: #4e1f1e;
+  border-color: rgba(235, 134, 130, 0.68);
+}
+
+.brand-toast-dot {
+  flex: 0 0 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-top: 6px;
+  background: var(--gold-light);
+}
+
+.brand-toast.is-success .brand-toast-dot {
+  background: #67d199;
+}
+
+.brand-toast.is-error .brand-toast-dot {
+  background: #f08a86;
+}
+
+.brand-toast-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* ---------- 響應式微調 ---------- */
+@media (max-width: 900px) {
+  .bento-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .brand-hero {
+    padding: 26px 22px;
+    border-radius: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .bento-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .bento-card {
+    min-height: 104px;
+    padding: 15px 16px;
+  }
+
+  .brand-toast-stack {
+    right: 12px;
+    left: 12px;
+    bottom: 12px;
+    max-width: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .brand-hero,
+  .bento-card,
+  .brand-toast {
+    border: 1px solid CanvasText;
+  }
+}

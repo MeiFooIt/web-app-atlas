@@ -1,0 +1,17 @@
+node_modules/
+_site/
+.DS_Store
+.env*
+
+# VM home directory dotfiles (when workspace is $HOME)
+.android/
+.gradle/
+.gemini/
+.npm/
+.cache/
+.config/
+.local/
+.ssh/
+.bash*
+.profile
+upload/

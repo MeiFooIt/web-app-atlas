@@ -1,0 +1,96 @@
+{
+  "site": {
+    "name": "配合己用工具包",
+    "subtitle": "Personal Web App Atlas",
+    "tagline": "收藏順手的網頁工具，一鍵直達、雙向串聯、零框架極速開啟。",
+    "footerNote": "配合己用工具包 · 靜態個人工具圖鑑"
+  },
+  "nav": {
+    "home": "首頁總覽",
+    "catalog": "全部圖鑑",
+    "favorites": "我的最愛",
+    "recent": "最近使用",
+    "categoriesHeading": "依分類快速瀏覽",
+    "stacksHeading": "依技術棧篩選",
+    "backupBtn": "備份 / 匯出",
+    "syncBtn": "GitHub 同步"
+  },
+  "topbar": {
+    "searchPlaceholder": "搜尋名稱、網域、標籤或別名…",
+    "addApp": "+ 新增 App",
+    "clickModeNewTab": "點卡片：新分頁",
+    "clickModeDetail": "點卡片：詳情頁"
+  },
+  "hero": {
+    "eyebrow": "PERSONAL WEB APP ATLAS",
+    "title": "配合己用工具包",
+    "subtitle": "為自己量身打造的靜態 Web App 圖鑑與快速啟動台，將散落在書籤列的順手工具統一整理、標籤串聯、自動截圖與健康檢查。",
+    "ctaAdd": "+ 新增工具",
+    "ctaCatalog": "瀏覽全部圖鑑",
+    "ctaFavorites": "查看我的最愛"
+  },
+  "bento": {
+    "total": {
+      "label": "總收錄工具",
+      "action": "瀏覽完整圖鑑"
+    },
+    "online": {
+      "label": "運行中健康數",
+      "action": "檢視可用狀態"
+    },
+    "favorites": {
+      "label": "我的最愛",
+      "action": "前往置頂清單"
+    },
+    "categories": {
+      "label": "工具分類",
+      "action": "依分類探索"
+    }
+  },
+  "sections": {
+    "quickPills": "依分類快速篩選",
+    "pinned": "置頂最愛工具",
+    "recent": "最近使用",
+    "collections": "工具鏈合集",
+    "featured": "精選推薦工具",
+    "related": "相關與同系列工具",
+    "notes": "個人使用筆記"
+  },
+  "status": {
+    "online": "運行正常",
+    "checking": "待檢查",
+    "offline": "連線異常"
+  },
+  "sort": {
+    "recommended": "推薦排序",
+    "frequent": "最常使用",
+    "recent-used": "最近開啟",
+    "newest": "最近新增",
+    "name": "名稱排序"
+  },
+  "actions": {
+    "quickPreview": "快開預覽",
+    "openExternal": "直接前往",
+    "detail": "詳情",
+    "favorite": "收藏",
+    "favorited": "已收藏",
+    "edit": "編輯",
+    "delete": "刪除",
+    "share": "分享摘要",
+    "copyUrl": "複製網址",
+    "resetFilters": "重設篩選",
+    "previewFallback": "無法顯示？點此於新分頁開啟"
+  },
+  "empty": {
+    "noMatchesTitle": "找不到符合條件的工具",
+    "noMatchesDesc": "試著調整關鍵字、移除部分篩選標籤，或直接新增一個新工具。",
+    "noFavTitle": "尚未收藏任何工具",
+    "noFavDesc": "點擊任一張工具卡片左下角的星號，即可將它置頂在首頁與最愛清單。"
+  },
+  "toasts": {
+    "githubSaved": "已寫入倉庫！GitHub Actions 約 45 秒內會自動產生高清縮圖並重新部署",
+    "localSaved": "已儲存於瀏覽器本地！可至側邊欄一鍵匯出最新 atlas.json",
+    "copied": "已複製到剪貼簿",
+    "deletedLocal": "已從本地清單移除（若需永久同步請匯出或連線 GitHub）"
+  }
+}

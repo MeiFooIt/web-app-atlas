@@ -1,0 +1,95 @@
+name: Sync Atlas Thumbnails & Deploy Pages
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "assets/atlas.json"
+      - "assets/messages.json"
+      - "assets/style.css"
+      - "assets/brand/**"
+      - "assets/*.mjs"
+      - "index.html"
+      - "catalog/**"
+      - "detail/**"
+  schedule:
+    # 每週日 03:00（UTC+8，即週六 19:00 UTC）執行健康檢查與縮圖更新
+    - cron: "0 19 * * 6"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "強制重新截圖所有 Web App（忽略 7 天快取）"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "atlas-sync-and-pages"
+  cancel-in-progress: false
+
+jobs:
+  sync-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install sync script dependencies
+        run: npm ci || npm install
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run sync-apps.mjs (screenshots, health check & hash update)
+        run: |
+          if [ "${{ inputs.force }}" = "true" ]; then
+            node scripts/sync-apps.mjs --force
+          else
+            node scripts/sync-apps.mjs
+          fi
+
+      - name: Commit updated thumbnails, atlas.json & HTML hashes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/atlas.json assets/thumbs/ index.html catalog/index.html detail/index.html
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(atlas): auto-sync thumbnails & health status [skip ci]"
+            git push
+          else
+            echo "No atlas or thumbnail changes to commit."
+          fi
+
+      - name: Prepare static site artifact
+        run: |
+          rm -rf _site
+          mkdir -p _site
+          cp index.html _site/
+          cp -r catalog detail assets _site/
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

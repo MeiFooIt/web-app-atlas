@@ -1,0 +1,19 @@
+{
+  "name": "personal-web-app-atlas-sync",
+  "version": "1.0.0",
+  "private": true,
+  "description": "自動化縮圖截圖、健康檢查與版本雜湊更新腳本（前端保持零依賴原生 ES Modules）",
+  "type": "module",
+  "scripts": {
+    "sync": "node scripts/sync-apps.mjs",
+    "sync:force": "node scripts/sync-apps.mjs --force",
+    "sync:hash": "node scripts/sync-apps.mjs --hash-only"
+  },
+  "dependencies": {
+    "playwright": "^1.51.0",
+    "sharp": "^0.33.5"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
