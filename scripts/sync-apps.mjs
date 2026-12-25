@@ -123,12 +123,6 @@ const COOKIE_HIDE_CSS = `
 `;
 
 async function syncAppsWithPlaywright() {
-  const [{ chromium }, sharpModule] = await Promise.all([
-    import('playwright'),
-    import('sharp')
-  ]);
-  const sharp = sharpModule.default;
-
   await fs.mkdir(THUMBS_DIR, { recursive: true });
   const rawAtlas = await fs.readFile(ATLAS_PATH, 'utf8');
   const atlas = JSON.parse(rawAtlas);
@@ -152,6 +146,12 @@ async function syncAppsWithPlaywright() {
     await updateHtmlCacheBusting();
     return;
   }
+
+  const [{ chromium }, sharpModule] = await Promise.all([
+    import('playwright'),
+    import('sharp')
+  ]);
+  const sharp = sharpModule.default;
 
   console.log(`[sync] 準備檢查並截圖 ${targets.length} / ${apps.length} 件工具（force=${FORCE}）…`);
 
