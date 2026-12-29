@@ -1,15 +1,35 @@
 {
   "meta": {
     "version": "1.0.1",
-    "updatedAt": "2026-12-29T15:52:00Z"
+    "updatedAt": "2026-12-29T08:46:49.961Z"
   },
- "categories": [
-    { "id": "ai", "name": "AI 助手", "icon": "✦", "desc": "大模型協作與日常自動化工具" },
-    { "id": "productivity", "name": "效率與辦公", "icon": "◈", "desc": "文件處理、筆記、清單與排程" },
-    { "id": "study", "name": "學習與進修", "icon": "❖", "desc": "專業理論、自學天書與知識庫" },
-    { "id": "youth", "name": "帶組與輔導", "icon": "❋", "desc": "青少年活動、個案工具與社區資源" }
+  "categories": [
+    {
+      "id": "ai",
+      "name": "AI 助手",
+      "icon": "✦",
+      "desc": "大模型協作與日常自動化工具"
+    },
+    {
+      "id": "productivity",
+      "name": "效率與辦公",
+      "icon": "◈",
+      "desc": "文件處理、筆記、清單與排程"
+    },
+    {
+      "id": "study",
+      "name": "學習與進修",
+      "icon": "❖",
+      "desc": "專業理論、自學天書與知識庫"
+    },
+    {
+      "id": "youth",
+      "name": "帶組與輔導",
+      "icon": "❋",
+      "desc": "青少年活動、個案工具與社區資源"
+    }
   ],
-"collections": [],
+  "collections": [],
   "apps": [
     {
       "id": "app-001",
@@ -128,20 +148,20 @@
     {
       "id": "app-007",
       "code": "#007",
-      "name": "中心點存系統",
-      "url": "https://meifooit.github.io/Inventory/",
+      "name": "PG01ABC快印",
+      "url": "https://meifooit.github.io/PG01ABC/",
       "repoUrl": "",
       "category": "productivity",
       "tags": [],
       "aliases": [],
       "stack": [],
-      "description": "即將啟用，敬請期待！",
+      "description": "月底清數專用、輸入活動編號、快速生成報告",
       "notes": "",
       "thumb": "assets/thumbs/app-007.webp",
       "status": "checking",
       "lastChecked": "",
       "createdAt": "2026-12-29",
-      "pinnedDefault": false,
+      "pinnedDefault": true,
       "relatedIds": []
     },
     {
@@ -157,6 +177,25 @@
       "description": "",
       "notes": "",
       "thumb": "assets/thumbs/app-008.webp",
+      "status": "checking",
+      "lastChecked": "",
+      "createdAt": "2026-12-29",
+      "pinnedDefault": false,
+      "relatedIds": []
+    },
+    {
+      "id": "app-009",
+      "code": "#009",
+      "name": "ACT × 基模治療：青少年心理健康實務天書",
+      "url": "https://hk-youth-act-schema.cloud.run/",
+      "repoUrl": "",
+      "category": "study",
+      "tags": [],
+      "aliases": [],
+      "stack": [],
+      "description": "（僅供學術交流）\n專為香港青少年綜合服務中心 (ICYSC) 社工及輔導同工設計。從湯國鈞博士等本地臨床學者推廣的基礎接納與承諾治療 (ACT，如《別跟內心怪獸拔河》脈絡) 出發，有系統地銜接 Jeffrey Young 的基模治療 (Schema Therapy)，建立一套「唔止處理表層念頭，更能承接童年創傷與核心羞恥」的香港青少年實戰地圖。",
+      "notes": "",
+      "thumb": "assets/thumbs/app-009.webp",
       "status": "checking",
       "lastChecked": "",
       "createdAt": "2026-12-29",
