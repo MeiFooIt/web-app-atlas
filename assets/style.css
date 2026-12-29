@@ -2084,6 +2084,145 @@ textarea.form-control {
   color: #8a5219;
 }
 
+/* ---------- 漸進式展開與教學提示 ---------- */
+.advanced-toggle-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 14px;
+  margin-top: 12px;
+  border-radius: 10px;
+  border: 1px dashed #b9cabf;
+  background: #f8fbf9;
+  color: var(--green-deep);
+  font-size: 0.86rem;
+  font-weight: 600;
+  transition: background-color 0.15s var(--ease), border-color 0.15s var(--ease);
+}
+
+.advanced-toggle-btn:hover {
+  background: #edf4f0;
+  border-color: var(--green);
+}
+
+.advanced-toggle-btn[aria-expanded="true"] {
+  border-style: solid;
+  border-color: rgba(38, 107, 87, 0.35);
+  background: #edf4f0;
+}
+
+.advanced-fields-panel {
+  margin-top: 10px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.advanced-fields-panel[hidden] {
+  display: none;
+}
+
+.settings-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.settings-head-row h3 {
+  margin: 0;
+}
+
+.guide-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #e3cf9f;
+  background: #fffaf0;
+  color: #7c5617;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 0.14s var(--ease), border-color 0.14s var(--ease);
+}
+
+.guide-toggle-btn:hover {
+  background: #fdf0d1;
+  border-color: var(--gold);
+}
+
+.guide-toggle-btn[aria-expanded="true"] {
+  background: #fdf0d1;
+  border-color: var(--gold);
+}
+
+.guide-box {
+  margin: 10px 0 14px;
+  padding: 12px 15px;
+  border-radius: 11px;
+  border: 1px solid #eadcc0;
+  background: #fffdf7;
+  color: #4a3d27;
+  font-size: 0.83rem;
+  line-height: 1.6;
+}
+
+.guide-box[hidden] {
+  display: none;
+}
+
+.guide-steps {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.guide-steps code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #f3ead3;
+  color: #5b4011;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+}
+
+.sub-accordion {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+}
+
+.sub-accordion summary {
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  user-select: none;
+}
+
+.sub-accordion summary:hover {
+  color: var(--ink);
+}
+
+.sub-accordion .settings-actions {
+  margin-top: 10px;
+}
+
+.toolbar-toggle[aria-expanded="true"] {
+  background: #eaf3ee;
+  border-color: var(--green);
+  color: var(--green-deep);
+}
+
 /* ---------- 響應式斷點 ---------- */
 @media (min-width: 1600px) {
   main#main {

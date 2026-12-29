@@ -355,17 +355,17 @@ function githubHeaders(token) {
 }
 
 function translateGithubError(status) {
-  if (status === 401) return 'Token 無效或已過期（HTTP 401），請重新檢查 Fine-grained PAT。';
-  if (status === 403) return '權限不足（HTTP 403），請確認 Token 已授權目標倉庫的 Contents: Read and write。';
-  if (status === 404) return '找不到倉庫、分支或 assets/atlas.json（HTTP 404）。';
-  if (status === 409) return '倉庫檔案版本衝突（HTTP 409），請重新整理頁面後再試一次。';
-  return `GitHub API 寫入失敗（HTTP ${status}）。`;
+  if (status === 401) return '同步鎖匙（Token）無效或已過期（錯誤 401），請重新產生後貼上。';
+  if (status === 403) return '權限不足（錯誤 403），請確認這把同步鎖匙已勾選目標倉庫的 Contents: Read and write。';
+  if (status === 404) return '找不到這個倉庫或分支（錯誤 404），請確認「倉庫名稱」格式是否為 帳號/倉庫名稱。';
+  if (status === 409) return '雲端資料剛被更新過（錯誤 409），請重新整理頁面後再試一次。';
+  return `雲端同步失敗（錯誤 ${status}）。`;
 }
 
 async function testGithubConnection(cfg) {
   const parsed = parseGithubRepo(cfg.repo);
-  if (!parsed) throw new Error('倉庫格式請輸入 owner/repo（例如 username/my-atlas）。');
-  if (!cfg.token) throw new Error('請先貼入 GitHub Fine-grained Personal Access Token。');
+  if (!parsed) throw new Error('倉庫名稱格式請輸入「帳號/倉庫名稱」，例如 puikei0213/personal-web-app-atlas。');
+  if (!cfg.token) throw new Error('請先貼入同步鎖匙（Token）。');
 
   const res = await fetch(`https://api.github.com/repos/${encodeURIComponent(parsed.owner)}/${encodeURIComponent(parsed.repo)}`, {
     headers: githubHeaders(cfg.token)
@@ -381,7 +381,7 @@ async function writeAtlasToGithub(nextAtlas, commitMessage) {
   const cfg = loadGithubConfig();
   const parsed = parseGithubRepo(cfg.repo);
   if (!parsed || !cfg.token) {
-    throw new Error('尚未完成 GitHub 倉庫與 Token 設定。');
+    throw new Error('尚未完成雲端倉庫與同步鎖匙（Token）設定。');
   }
 
   const branch = cfg.branch || 'main';
@@ -481,13 +481,13 @@ export function createManager(ctx) {
     );
 
     const modeHint = hasGithubConfig()
-      ? '已連線 GitHub：儲存時將自動寫入倉庫並觸發 Actions 截圖部署。'
-      : '本地即玩模式：儲存後立即以 mShots/SVG 呈現，可隨時匯出 atlas.json。';
+      ? '雲端自動同步已開啟：儲存後會自動同步到雲端並更新預覽截圖。'
+      : '本機暫存模式：資料會自動儲存在目前瀏覽器，換電腦前記得使用左下角「備份／同步」帶走資料。';
 
     modal.innerHTML = `
       <form class="modal-panel" id="app-editor-form" novalidate>
         <div class="modal-head">
-          <h2 id="app-modal-title">${escape(app ? `編輯工具 · ${app.code || ''}` : '新增 Web App 到圖鑑')}</h2>
+          <h2 id="app-modal-title">${escape(app ? `編輯小工具 · ${app.code || ''}` : '新增小工具')}</h2>
           <button type="button" class="modal-close" data-close-app-modal aria-label="關閉表單">✕</button>
         </div>
         <div class="modal-body">
@@ -497,7 +497,12 @@ export function createManager(ctx) {
           <div class="form-grid">
             <div class="form-field is-full">
               <label for="f-url">工具網址 (URL)<span class="req">*</span></label>
-              <input id="f-url" name="url" type="url" class="form-control" required placeholder="https://example.com" value="${escape(app?.url || '')}">
+              <input id="f-url" name="url" type="url" class="form-control" required placeholder="貼上網址，例如 https://excalidraw.com" value="${escape(app?.url || '')}">
+            </div>
+
+            <div class="form-field">
+              <label for="f-name">工具名稱</label>
+              <input id="f-name" name="name" type="text" class="form-control" placeholder="留空會自動用網址命名" value="${escape(app?.name || '')}">
             </div>
 
             <div class="form-field">
@@ -512,67 +517,71 @@ export function createManager(ctx) {
               </select>
             </div>
 
-            <div class="form-field">
-              <label for="f-name">工具名稱（選填）</label>
-              <input id="f-name" name="name" type="text" class="form-control" placeholder="留空會先以網域暫定命名" value="${escape(app?.name || '')}">
-            </div>
-
             <div class="form-field is-full">
-              <label for="f-desc">一句話簡介（選填）</label>
-              <textarea id="f-desc" name="description" class="form-control" placeholder="這個工具幫你解決什麼問題？（留空可由 Actions 自動抓取網站描述）">${escape(app?.description || '')}</textarea>
-            </div>
-
-            <div class="form-field">
-              <label for="f-tags">標籤（逗號分隔）</label>
-              <input id="f-tags" name="tags" type="text" class="form-control" placeholder="效率, 白板, 免費" value="${escape((app?.tags || []).join(', '))}">
-            </div>
-
-            <div class="form-field">
-              <label for="f-aliases">搜尋別名 Aliases（逗號分隔）</label>
-              <input id="f-aliases" name="aliases" type="text" class="form-control" placeholder="todo, 清單, note" value="${escape((app?.aliases || []).join(', '))}">
-            </div>
-
-            <div class="form-field">
-              <label for="f-stack">技術棧 Stack（逗號分隔）</label>
-              <input id="f-stack" name="stack" type="text" class="form-control" placeholder="HTML, PWA, WebAssembly" value="${escape((app?.stack || []).join(', '))}">
-            </div>
-
-            <div class="form-field">
-              <label for="f-repo">GitHub Repo（選填）</label>
-              <input id="f-repo" name="repoUrl" type="url" class="form-control" placeholder="https://github.com/owner/repo" value="${escape(app?.repoUrl || '')}">
-            </div>
-
-            <div class="form-field is-full">
-              <label for="f-notes">個人使用筆記（選填）</label>
-              <textarea id="f-notes" name="notes" class="form-control" placeholder="快捷鍵、帳號提醒或搭配技巧">${escape(app?.notes || '')}</textarea>
-            </div>
-
-            ${
-              collections.length
-                ? `<div class="form-field is-full">
-                    <label>加入工具鏈合集</label>
-                    <div class="check-row">
-                      ${collections
-                        .map(
-                          (col) => `
-                          <label class="check-label">
-                            <input type="checkbox" name="collections" value="${escape(col.id)}"${currentColIds.has(col.id) ? ' checked' : ''}>
-                            <span>${escape(col.name)}</span>
-                          </label>`
-                        )
-                        .join('')}
-                    </div>
-                  </div>`
-                : ''
-            }
-
-            <div class="form-field is-full">
-              <label class="check-label">
-                <input type="checkbox" name="pinnedDefault" value="1"${app?.pinnedDefault ? ' checked' : ''}>
-                <span>設為預設精選置頂工具（新瀏覽器開啟時自動收藏）</span>
-              </label>
+              <label for="f-desc">一句話簡介／個人筆記</label>
+              <textarea id="f-desc" name="description" class="form-control" placeholder="簡單記下這個工具的用途、特色或使用小提醒…">${escape(app?.description || '')}</textarea>
             </div>
           </div>
+
+          <button type="button" class="advanced-toggle-btn" id="toggle-app-advanced" aria-expanded="false" aria-controls="app-advanced-panel">
+            <span>展開進階選項（選填）</span>
+          </button>
+
+          <div class="advanced-fields-panel" id="app-advanced-panel" hidden>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="f-tags">標籤（逗號分隔）</label>
+                <input id="f-tags" name="tags" type="text" class="form-control" placeholder="效率, 白板, 免費" value="${escape((app?.tags || []).join(', '))}">
+              </div>
+
+              <div class="form-field">
+                <label for="f-aliases">搜尋別名 Aliases（逗號分隔）</label>
+                <input id="f-aliases" name="aliases" type="text" class="form-control" placeholder="例如：todo, 清單, 番茄鐘" value="${escape((app?.aliases || []).join(', '))}">
+              </div>
+
+              <div class="form-field">
+                <label for="f-stack">技術類型 Stack（逗號分隔）</label>
+                <input id="f-stack" name="stack" type="text" class="form-control" placeholder="例如：PWA, HTML" value="${escape((app?.stack || []).join(', '))}">
+              </div>
+
+              <div class="form-field">
+                <label for="f-repo">GitHub Repo 原始碼網址（選填）</label>
+                <input id="f-repo" name="repoUrl" type="url" class="form-control" placeholder="https://github.com/owner/repo" value="${escape(app?.repoUrl || '')}">
+              </div>
+
+              <div class="form-field is-full">
+                <label for="f-notes">詳情頁補充筆記（選填）</label>
+                <textarea id="f-notes" name="notes" class="form-control" placeholder="快捷鍵、帳號提醒或搭配技巧">${escape(app?.notes || '')}</textarea>
+              </div>
+
+              ${
+                collections.length
+                  ? `<div class="form-field is-full">
+                      <label>加入常用工具組合</label>
+                      <div class="check-row">
+                        ${collections
+                          .map(
+                            (col) => `
+                            <label class="check-label">
+                              <input type="checkbox" name="collections" value="${escape(col.id)}"${currentColIds.has(col.id) ? ' checked' : ''}>
+                              <span>${escape(col.name)}</span>
+                            </label>`
+                          )
+                          .join('')}
+                      </div>
+                    </div>`
+                  : ''
+              }
+
+              <div class="form-field is-full">
+                <label class="check-label">
+                  <input type="checkbox" name="pinnedDefault" value="1"${app?.pinnedDefault ? ' checked' : ''}>
+                  <span>設為預設精選置頂工具（新瀏覽器開啟時自動收藏）</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
           <div id="app-form-feedback" class="inline-alert is-err" hidden></div>
         </div>
         <div class="modal-foot">
@@ -580,12 +589,12 @@ export function createManager(ctx) {
             ${
               app
                 ? `<button type="button" class="btn btn-danger btn-sm" id="app-modal-delete">刪除此工具</button>`
-                : `<span class="form-hint">只需填寫網址與分類即可快速入庫</span>`
+                : `<span class="form-hint">只需貼上網址就能快速新增</span>`
             }
           </div>
           <div style="display:flex;gap:8px;">
             <button type="button" class="btn btn-secondary" data-close-app-modal>取消</button>
-            <button type="submit" class="btn btn-gold" id="app-modal-submit">${escape(app ? '儲存變更' : '新增入庫')}</button>
+            <button type="submit" class="btn btn-gold" id="app-modal-submit">${escape(app ? '儲存變更' : '新增工具')}</button>
           </div>
         </div>
       </form>
@@ -597,6 +606,18 @@ export function createManager(ctx) {
 
     const feedback = modal.querySelector('#app-form-feedback');
     const submitBtn = modal.querySelector('#app-modal-submit');
+    const advToggle = modal.querySelector('#toggle-app-advanced');
+    const advPanel = modal.querySelector('#app-advanced-panel');
+
+    const setAdvancedOpen = (open) => {
+      advPanel.hidden = !open;
+      advToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      advToggle.querySelector('span').textContent = open ? '收合進階選項' : '展開進階選項（選填）';
+    };
+
+    advToggle.addEventListener('click', () => {
+      setAdvancedOpen(advPanel.hidden);
+    });
 
     modal.querySelector('#app-modal-delete')?.addEventListener('click', async () => {
       closeModal(modal);
@@ -621,7 +642,8 @@ export function createManager(ctx) {
       const domain = extractDomain(normalizedUrl);
       const repoUrl = form.repoUrl.value.trim() ? normalizeInputUrl(form.repoUrl.value) : '';
       if (form.repoUrl.value.trim() && !repoUrl) {
-        feedback.textContent = 'GitHub Repo 網址格式不正確。';
+        setAdvancedOpen(true);
+        feedback.textContent = 'GitHub Repo 原始碼網址格式不正確。';
         feedback.hidden = false;
         form.repoUrl.focus();
         return;
@@ -665,7 +687,7 @@ export function createManager(ctx) {
       overrides.collectionMap[record.id] = selectedCols;
       overrides.dirty = true;
 
-      // 建立暫時合併版本供 GitHub 直寫使用
+      // 建立暫時合併版本供雲端寫入使用
       const previewAtlas = stripInternalFlags(getMergedAtlas());
       const existingIdx = previewAtlas.apps.findIndex((a) => a.id === record.id);
       if (existingIdx >= 0) previewAtlas.apps[existingIdx] = record;
@@ -683,7 +705,7 @@ export function createManager(ctx) {
             previewAtlas,
             `${existingApp ? 'chore(atlas): update' : 'feat(atlas): add'} ${record.code} ${record.name}`
           );
-          // 同步成功後移除本地該筆 dirty 標記，但保留 pendingThumb 直到下次重整抓到 Actions 縮圖
+          // 同步成功後移除本機該筆 dirty 標記，但保留 pendingThumb 直到下次重整抓到截圖
           clearLocalOverrides();
           const newBase = previewAtlas;
           newBase.apps = newBase.apps.map((a) =>
@@ -692,7 +714,7 @@ export function createManager(ctx) {
           closeModal(modal);
           onDataChanged(newBase);
           showToast(
-            messages?.toasts?.githubSaved || '已寫入倉庫！GitHub Actions 約 45 秒內會自動產生高清縮圖並重新部署',
+            messages?.toasts?.githubSaved || '已同步至雲端！約 45 秒內會自動更新高清預覽截圖',
             'success',
             5600
           );
@@ -700,10 +722,10 @@ export function createManager(ctx) {
         } catch (err) {
           saveLocalOverrides(overrides);
           onDataChanged();
-          feedback.textContent = `GitHub 直寫失敗，已先幫您安全暫存於瀏覽器本地：${err.message}`;
+          feedback.textContent = `雲端同步失敗，已先幫你安全暫存在目前瀏覽器：${err.message}`;
           feedback.hidden = false;
           submitBtn.disabled = false;
-          submitBtn.textContent = existingApp ? '儲存變更' : '新增入庫';
+          submitBtn.textContent = existingApp ? '儲存變更' : '新增工具';
           return;
         }
       }
@@ -712,9 +734,9 @@ export function createManager(ctx) {
       closeModal(modal);
       onDataChanged();
       showToast(
-        messages?.toasts?.localSaved || '已儲存於瀏覽器本地！可至側邊欄一鍵匯出最新 atlas.json',
+        messages?.toasts?.localSaved || '已自動儲存在目前瀏覽器！換電腦前記得使用左下角「備份／同步」帶走資料',
         'success',
-        4200
+        4600
       );
     });
   }
@@ -748,16 +770,16 @@ export function createManager(ctx) {
         await writeAtlasToGithub(previewAtlas, `chore(atlas): remove ${app.code || ''} ${app.name}`);
         clearLocalOverrides();
         onDataChanged(previewAtlas);
-        showToast('已從 GitHub 倉庫移除並觸發重新部署。', 'success', 4200);
+        showToast('已從雲端移除並更新網站清單。', 'success', 4200);
       } catch (err) {
         saveLocalOverrides(overrides);
         onDataChanged();
-        showToast(`GitHub 移除失敗，已先於本地隱藏：${err.message}`, 'warn', 4600);
+        showToast(`雲端移除失敗，已先在目前瀏覽器隱藏：${err.message}`, 'warn', 4600);
       }
     } else {
       saveLocalOverrides(overrides);
       onDataChanged();
-      showToast(messages?.toasts?.deletedLocal || '已從本地清單移除', 'info', 3400);
+      showToast(messages?.toasts?.deletedLocal || '已從目前瀏覽器的清單中移除', 'info', 3400);
     }
 
     if (document.getElementById('detail-page')) {
@@ -766,7 +788,7 @@ export function createManager(ctx) {
     }
   }
 
-  /* ---------- 備份 / 匯出與 GitHub 同步設定 Modal ---------- */
+  /* ---------- 備份與跨裝置同步 Modal ---------- */
   function ensureSettingsModal() {
     if (settingsModal) return settingsModal;
     settingsModal = document.createElement('div');
@@ -787,7 +809,7 @@ export function createManager(ctx) {
     return settingsModal;
   }
 
-  function openSettingsModal(focusTab = 'github') {
+  function openSettingsModal(focusTab = 'backup') {
     const modal = ensureSettingsModal();
     const cfg = loadGithubConfig();
     const dirty = isAtlasDirty();
@@ -795,57 +817,76 @@ export function createManager(ctx) {
     modal.innerHTML = `
       <div class="modal-panel">
         <div class="modal-head">
-          <h2 id="settings-modal-title">備份匯出與 GitHub 同步設定</h2>
+          <h2 id="settings-modal-title">備份與跨裝置同步</h2>
           <button type="button" class="modal-close" data-close-settings aria-label="關閉設定">✕</button>
         </div>
         <div class="modal-body">
-          <section class="settings-section" id="sec-github">
-            <h3>GitHub REST API 直寫模式（選用）</h3>
+          <section class="settings-section" id="sec-backup">
+            <h3>匯出／匯入個人備份檔</h3>
             <p>
-              填入你的倉庫與 <strong>Fine-grained Personal Access Token</strong>（只需授權單一倉庫 <code>Contents: Read and write</code>），
-              日後於網頁按「+ 新增 App」即可直接寫入 <code>assets/atlas.json</code> 並觸發 GitHub Actions 自動截圖部署。
-              Token <strong>只儲存在你自己的瀏覽器 localStorage</strong>。
+              ${
+                dirty
+                  ? '偵測到你有新加入或修改的資料，目前存在這台瀏覽器裡。換電腦或手機前，點一下「下載備份檔（換機用）」就能整包帶走！'
+                  : '你的最愛、使用紀錄與自訂小工具都會儲存在目前瀏覽器。換電腦或手機時，下載備份檔再匯入即可完整還原。'
+              }
             </p>
+            <div class="settings-actions">
+              <button type="button" class="btn btn-gold btn-sm" id="btn-export-backup">下載備份檔（換機用）</button>
+              <label class="btn btn-secondary btn-sm" style="margin:0;cursor:pointer;">
+                還原備份檔
+                <input type="file" id="input-import-backup" accept="application/json,.json" hidden>
+              </label>
+            </div>
+            <details class="sub-accordion">
+              <summary>進階資料維護（站長匯出網站資料檔／重設）</summary>
+              <div class="settings-actions">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-export-atlas">匯出網站資料檔 atlas.json</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-overrides">清除本機暫存紀錄</button>
+              </div>
+            </details>
+          </section>
+
+          <section class="settings-section" id="sec-github">
+            <div class="settings-head-row">
+              <h3>跨裝置雲端自動同步（GitHub 專用）</h3>
+              <button type="button" class="guide-toggle-btn" id="toggle-gh-guide" aria-expanded="false" aria-controls="gh-guide-box">💡 3 步設定教學</button>
+            </div>
+            <p>
+              如果你有自己的 GitHub 網站空間，填入以下資訊後，新增或修改小工具就會自動幫你同步到雲端（選填，一般使用不用填）。
+            </p>
+
+            <div class="guide-box" id="gh-guide-box" hidden>
+              <ol class="guide-steps">
+                <li><strong>填寫倉庫名稱：</strong>輸入你的 GitHub <code>帳號/倉庫名稱</code>，例如 <code>puikei0213/personal-web-app-atlas</code>（直接貼上倉庫網址也可以）。</li>
+                <li><strong>取得同步鎖匙（Token）：</strong>登入 GitHub → 點右上角頭像 <strong>Settings</strong> → 左側最下方 <strong>Developer settings</strong> → <strong>Personal access tokens (Fine-grained tokens)</strong> → <strong>Generate new token</strong>；在 <strong>Repository access</strong> 只勾選這個倉庫，並在 <strong>Repository permissions</strong> 把 <strong>Contents</strong> 改為 <strong>Read and write</strong>，產生後複製 <code>github_pat_...</code> 開頭的鎖匙。</li>
+                <li><strong>測試並儲存：</strong>把鎖匙貼入下方「同步鎖匙（Token）」（分支維持 <code>main</code> 即可），按「測試連線」確認成功後，點「儲存同步設定」就完成！鎖匙只會留在你這台瀏覽器中。</li>
+              </ol>
+            </div>
+
             <div class="form-grid">
               <div class="form-field">
-                <label for="gh-repo">倉庫名稱 (owner/repo)</label>
-                <input id="gh-repo" class="form-control" type="text" placeholder="username/personal-atlas" value="${escape(cfg.repo)}">
+                <label for="gh-repo">倉庫名稱</label>
+                <input id="gh-repo" class="form-control" type="text" placeholder="例如：puikei0213/personal-web-app-atlas" value="${escape(cfg.repo)}">
               </div>
               <div class="form-field">
-                <label for="gh-branch">分支名稱</label>
+                <label for="gh-branch">分支名稱（通常維持 main）</label>
                 <input id="gh-branch" class="form-control" type="text" placeholder="main" value="${escape(cfg.branch || 'main')}">
               </div>
               <div class="form-field is-full">
-                <label for="gh-token">Fine-grained PAT Token</label>
-                <input id="gh-token" class="form-control" type="password" autocomplete="off" placeholder="github_pat_..." value="${escape(cfg.token)}">
+                <label for="gh-token">同步鎖匙（Token）</label>
+                <input id="gh-token" class="form-control" type="password" autocomplete="off" placeholder="貼上 github_pat_ 開頭的同步鎖匙" value="${escape(cfg.token)}">
               </div>
             </div>
             <div class="settings-actions" style="margin-top:12px;">
-              <button type="button" class="btn btn-gold btn-sm" id="gh-save-btn">儲存設定</button>
-              <button type="button" class="btn btn-secondary btn-sm" id="gh-test-btn">測試倉庫連線</button>
-              <button type="button" class="btn btn-danger btn-sm" id="gh-clear-btn">清除 Token</button>
+              <button type="button" class="btn btn-primary btn-sm" id="gh-save-btn">儲存同步設定</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="gh-test-btn">測試連線</button>
+              <button type="button" class="btn btn-danger btn-sm" id="gh-clear-btn">清除鎖匙</button>
             </div>
             <div id="gh-status" class="inline-alert" hidden></div>
           </section>
-
-          <section class="settings-section" id="sec-backup">
-            <h3>資料匯出與個人備份</h3>
-            <p>
-              ${dirty ? '偵測到您目前有尚未提交的本地新增/編輯紀錄，可立即下載最新 atlas.json 覆蓋倉庫檔案。' : '隨時匯出完整 atlas.json 或包含「我的最愛 + 使用紀錄」的個人備份檔。'}
-            </p>
-            <div class="settings-actions">
-              <button type="button" class="btn btn-primary btn-sm" id="btn-export-atlas">匯出最新 atlas.json</button>
-              <button type="button" class="btn btn-secondary btn-sm" id="btn-export-backup">匯出完整個人備份</button>
-              <label class="btn btn-secondary btn-sm" style="margin:0;cursor:pointer;">
-                匯入備份 JSON
-                <input type="file" id="input-import-backup" accept="application/json,.json" hidden>
-              </label>
-              <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-overrides">清除本地暫存覆寫</button>
-            </div>
-          </section>
         </div>
         <div class="modal-foot">
-          <span class="form-hint">目前模式：${escape(hasGithubConfig() ? 'GitHub 直寫自動化' : '本地即玩模式')}</span>
+          <span class="form-hint">目前模式：${escape(hasGithubConfig() ? '雲端自動同步' : '本機暫存模式')}</span>
           <button type="button" class="btn btn-secondary btn-sm" data-close-settings>完成</button>
         </div>
       </div>
@@ -853,6 +894,14 @@ export function createManager(ctx) {
 
     modal.hidden = false;
     document.body.classList.add('modal-open');
+
+    const guideToggle = modal.querySelector('#toggle-gh-guide');
+    const guideBox = modal.querySelector('#gh-guide-box');
+    guideToggle.addEventListener('click', () => {
+      const opening = guideBox.hidden;
+      guideBox.hidden = !opening;
+      guideToggle.setAttribute('aria-expanded', opening ? 'true' : 'false');
+    });
 
     const statusBox = modal.querySelector('#gh-status');
     const showStatus = (msg, kind = 'is-ok') => {
@@ -866,27 +915,27 @@ export function createManager(ctx) {
       const branch = modal.querySelector('#gh-branch').value.trim() || 'main';
       const token = modal.querySelector('#gh-token').value.trim();
       if (!parseGithubRepo(repo)) {
-        showStatus('請輸入正確的倉庫格式 owner/repo。', 'is-err');
+        showStatus('請輸入正確的倉庫名稱，例如 puikei0213/personal-web-app-atlas。', 'is-err');
         return;
       }
       if (!token) {
-        showStatus('請填入 GitHub Fine-grained Token。', 'is-err');
+        showStatus('請填入同步鎖匙（Token）。', 'is-err');
         return;
       }
       saveGithubConfig({ repo: parseGithubRepo(repo).full, branch, token });
       onDataChanged();
-      showStatus('已儲存 GitHub 直寫設定（僅存放於本機瀏覽器 localStorage）。', 'is-ok');
-      showToast('已啟用 GitHub 直寫模式', 'success', 2600);
+      showStatus('已儲存雲端同步設定（鎖匙只存放於目前這台瀏覽器）。', 'is-ok');
+      showToast('已開啟跨裝置雲端自動同步', 'success', 2600);
     });
 
     modal.querySelector('#gh-test-btn').addEventListener('click', async () => {
       const repo = modal.querySelector('#gh-repo').value.trim();
       const branch = modal.querySelector('#gh-branch').value.trim() || 'main';
       const token = modal.querySelector('#gh-token').value.trim();
-      showStatus('正在測試 GitHub API 連線…', 'is-warn');
+      showStatus('正在測試雲端連線…', 'is-warn');
       try {
         const info = await testGithubConnection({ repo, branch, token });
-        showStatus(`連線成功！倉庫：${info.full_name}（預設分支：${info.default_branch}）。`, 'is-ok');
+        showStatus(`連線成功！已找到倉庫：${info.full_name}（預設分支：${info.default_branch}）。`, 'is-ok');
       } catch (err) {
         showStatus(err.message, 'is-err');
       }
@@ -896,13 +945,13 @@ export function createManager(ctx) {
       clearGithubConfig();
       modal.querySelector('#gh-token').value = '';
       onDataChanged();
-      showStatus('已從瀏覽器清除 Token，切換回本地即玩模式。', 'is-warn');
+      showStatus('已從目前瀏覽器清除鎖匙，切換回本機暫存模式。', 'is-warn');
     });
 
     modal.querySelector('#btn-export-atlas').addEventListener('click', () => {
       const clean = stripInternalFlags(getMergedAtlas());
       downloadJsonFile('atlas.json', clean);
-      showToast('已下載最新 atlas.json', 'success', 2600);
+      showToast('已下載網站資料檔 atlas.json', 'success', 2600);
     });
 
     modal.querySelector('#btn-export-backup').addEventListener('click', () => {
@@ -914,7 +963,7 @@ export function createManager(ctx) {
         overrides: loadLocalOverrides()
       };
       downloadJsonFile(`atlas-backup-${new Date().toISOString().slice(0, 10)}.json`, backup);
-      showToast('已匯出完整個人備份檔', 'success', 2600);
+      showToast('已下載個人備份檔，換電腦時可一鍵還原！', 'success', 2800);
     });
 
     modal.querySelector('#input-import-backup').addEventListener('change', async (event) => {
@@ -945,23 +994,24 @@ export function createManager(ctx) {
         showToast('備份還原完成！', 'success', 2800);
         closeModal(modal);
       } catch {
-        showStatus('備份檔格式錯誤，無法讀取 JSON。', 'is-err');
+        showStatus('備份檔格式不正確，無法還原，請確認是否選錯檔案。', 'is-err');
       }
       event.target.value = '';
     });
 
     modal.querySelector('#btn-reset-overrides').addEventListener('click', () => {
-      if (!window.confirm('確定要清除瀏覽器本地的新增/編輯暫存並還原為 atlas.json 原始資料嗎？')) return;
+      if (!window.confirm('確定要清除目前瀏覽器的暫存修改，還原為網站預設清單嗎？')) return;
       clearLocalOverrides();
       onDataChanged(getBaseAtlas());
-      showToast('已還原為倉庫原始 atlas.json 資料', 'info', 2600);
+      showToast('已還原為網站預設清單', 'info', 2600);
       closeModal(modal);
     });
 
-    if (focusTab === 'backup') {
-      modal.querySelector('#sec-backup')?.scrollIntoView({ block: 'nearest' });
-    } else {
+    if (focusTab === 'github') {
+      modal.querySelector('#sec-github')?.scrollIntoView({ block: 'nearest' });
       modal.querySelector('#gh-repo')?.focus();
+    } else {
+      modal.querySelector('#btn-export-backup')?.focus();
     }
   }
 

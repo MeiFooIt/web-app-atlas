@@ -231,7 +231,7 @@ async function bootstrap() {
           <button type="button" class="modal-close" data-close-preview aria-label="關閉預覽">✕</button>
         </div>
         <div class="preview-notice">
-          <span>若目標網站啟用了禁止內嵌（X-Frame-Options），畫面可能維持空白。</span>
+          <span>部分網站不支援在視窗內直接預覽，若畫面空白請改用新分頁開啟。</span>
           <a id="quick-preview-fallback" class="btn btn-gold btn-sm" href="#" target="_blank" rel="noopener noreferrer">無法顯示？點此於新分頁開啟 ↗</a>
         </div>
         <div class="preview-iframe-wrap">
@@ -240,7 +240,7 @@ async function bootstrap() {
         <div class="modal-foot">
           <span id="quick-preview-meta" class="form-hint"></span>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <a id="quick-preview-detail" class="btn btn-secondary btn-sm" href="#">前往詳情頁</a>
+            <a id="quick-preview-detail" class="btn btn-secondary btn-sm" href="#">查看工具介紹</a>
             <button type="button" class="btn btn-secondary btn-sm" data-close-preview>關閉</button>
           </div>
         </div>
@@ -288,7 +288,7 @@ async function bootstrap() {
     }
   }
 
-  /* ---------- 入庫 / 備份 / GitHub 同步管理器 ---------- */
+  /* ---------- 入庫 / 備份 / 雲端同步管理器 ---------- */
   const manager = createManager({
     escape,
     sanitizeUrl,
@@ -335,7 +335,7 @@ async function bootstrap() {
       .join('');
 
     const reasonChip = opts.reason ? `<span class="chip chip-reason">${escape(opts.reason)}</span>` : '';
-    const localBadge = app._localSource ? `<span class="card-local-flag">本地暫存</span>` : '';
+    const localBadge = app._localSource ? `<span class="card-local-flag">本機新增</span>` : '';
 
     return `
       <article class="atlas-card" data-app-id="${escape(app.id)}">
@@ -382,7 +382,7 @@ async function bootstrap() {
             </button>
             <span class="usage-badge">${escape(useCount > 0 ? `開啟 ${useCount} 次` : '尚未開啟')}</span>
           </div>
-          <a class="card-detail-link" href="${escape(dUrl)}">詳情 →</a>
+          <a class="card-detail-link" href="${escape(dUrl)}">介紹 →</a>
         </div>
       </article>
     `;
@@ -418,13 +418,13 @@ async function bootstrap() {
     const syncBadge = document.getElementById('sidebar-sync-badge');
     if (syncBadge) {
       if (hasGithubConfig()) {
-        syncBadge.textContent = 'GitHub 直寫';
+        syncBadge.textContent = '雲端同步中';
         syncBadge.className = 'sync-badge is-connected';
       } else if (isAtlasDirty()) {
-        syncBadge.textContent = '有未匯出變更';
+        syncBadge.textContent = '本機已更新';
         syncBadge.className = 'sync-badge is-dirty';
       } else {
-        syncBadge.textContent = '本地模式';
+        syncBadge.textContent = '本機暫存';
         syncBadge.className = 'sync-badge';
       }
     }
@@ -433,8 +433,8 @@ async function bootstrap() {
     if (modeLabel) {
       modeLabel.textContent =
         state.personal.cardClickMode === 'detail'
-          ? state.messages.topbar?.clickModeDetail || '點卡片：詳情頁'
-          : state.messages.topbar?.clickModeNewTab || '點卡片：新分頁';
+          ? state.messages.topbar?.clickModeDetail || '點卡片：看介紹'
+          : state.messages.topbar?.clickModeNewTab || '點卡片：開新分頁';
     }
   }
 
@@ -520,7 +520,7 @@ async function bootstrap() {
           <div class="empty-state" style="grid-column:1 / -1;">
             <h3>${escape(state.messages.empty?.noFavTitle || '尚未收藏任何工具')}</h3>
             <p>${escape(state.messages.empty?.noFavDesc || '點擊卡片星號即可置頂在首頁。')}</p>
-            <a class="btn btn-secondary" href="./catalog/">瀏覽全部圖鑑</a>
+            <a class="btn btn-secondary" href="./catalog/">瀏覽全部工具</a>
           </div>`;
       }
     }
@@ -585,7 +585,7 @@ async function bootstrap() {
                 </div>
                 <span class="collection-chevron">${escape(members.length)} 件 <span class="collection-chevron-arrow" aria-hidden="true">▸</span></span>
               </summary>
-              <div class="collection-body">${rows || '<p class="form-hint">此合集尚未收錄工具。</p>'}</div>
+              <div class="collection-body">${rows || '<p class="form-hint">這個組合尚未加入工具。</p>'}</div>
             </details>`;
         })
         .join('');
@@ -602,7 +602,7 @@ async function bootstrap() {
     hydrateThumbFallbacks(homeRoot);
   }
 
-  /* ---------- 圖鑑庫頁面 (Catalog + URL 雙向同步) ---------- */
+  /* ---------- 全部工具頁面 (Catalog + URL 雙向同步) ---------- */
   let catalogWired = false;
   let catalogCriteria = {
     q: '',
@@ -659,7 +659,7 @@ async function bootstrap() {
     const stackSel = document.getElementById('filter-stack');
     if (stackSel) {
       stackSel.innerHTML =
-        '<option value="">全部技術棧</option>' +
+        '<option value="">全部技術類型</option>' +
         state.index.stackEntries
           .map((entry) => `<option value="${escape(entry.name)}">${escape(entry.name)}（${escape(entry.count)}）</option>`)
           .join('');
@@ -675,6 +675,7 @@ async function bootstrap() {
     const qInput = document.getElementById('filter-q');
     const catSel = document.getElementById('filter-category');
     const stackSel = document.getElementById('filter-stack');
+    const advFilterBtn = document.getElementById('toggle-advanced-filter');
     const statusSel = document.getElementById('filter-status');
     const favBtn = document.getElementById('filter-fav');
     const sortSel = document.getElementById('filter-sort');
@@ -682,6 +683,12 @@ async function bootstrap() {
     const countEl = document.getElementById('catalog-count');
     const activeWrap = document.getElementById('catalog-active-filters');
     const titleEl = document.getElementById('catalog-title');
+
+    const setAdvancedFilterVisible = (visible) => {
+      if (!stackSel || !advFilterBtn) return;
+      stackSel.hidden = !visible;
+      advFilterBtn.setAttribute('aria-expanded', visible ? 'true' : 'false');
+    };
 
     if (!catalogWired) {
       readCatalogCriteriaFromUrl();
@@ -709,6 +716,11 @@ async function bootstrap() {
         stackSel.addEventListener('change', () => {
           catalogCriteria.stack = stackSel.value;
           syncAndDraw();
+        });
+      }
+      if (advFilterBtn && stackSel) {
+        advFilterBtn.addEventListener('click', () => {
+          setAdvancedFilterVisible(stackSel.hidden);
         });
       }
       if (statusSel) {
@@ -742,6 +754,7 @@ async function bootstrap() {
           sort: 'recommended',
           view: catalogCriteria.view
         };
+        setAdvancedFilterVisible(false);
         syncAndDraw();
       });
 
@@ -776,6 +789,7 @@ async function bootstrap() {
       if (qInput && qInput.value !== catalogCriteria.q) qInput.value = catalogCriteria.q;
       if (catSel) catSel.value = catalogCriteria.category;
       if (stackSel) stackSel.value = catalogCriteria.stack;
+      if (catalogCriteria.stack) setAdvancedFilterVisible(true);
       if (statusSel) statusSel.value = catalogCriteria.status;
       if (sortSel) sortSel.value = catalogCriteria.sort;
       if (favBtn) favBtn.setAttribute('aria-pressed', catalogCriteria.favOnly ? 'true' : 'false');
@@ -790,20 +804,20 @@ async function bootstrap() {
 
       if (titleEl) {
         if (catalogCriteria.favOnly) titleEl.textContent = '我的最愛工具';
-        else if (catalogCriteria.category) titleEl.textContent = `${getCategoryName(catalogCriteria.category)} · 圖鑑`;
-        else if (catalogCriteria.stack) titleEl.textContent = `技術棧：${catalogCriteria.stack}`;
+        else if (catalogCriteria.category) titleEl.textContent = `${getCategoryName(catalogCriteria.category)} · 工具`;
+        else if (catalogCriteria.stack) titleEl.textContent = `技術類型：${catalogCriteria.stack}`;
         else if (catalogCriteria.tag) titleEl.textContent = `標籤：${catalogCriteria.tag}`;
-        else titleEl.textContent = '全部工具圖鑑';
+        else titleEl.textContent = '全部工具';
       }
 
       const activeChips = [];
       if (catalogCriteria.q) activeChips.push({ key: 'q', label: `關鍵字：${catalogCriteria.q}` });
       if (catalogCriteria.category) activeChips.push({ key: 'category', label: `分類：${getCategoryName(catalogCriteria.category)}` });
-      if (catalogCriteria.stack) activeChips.push({ key: 'stack', label: `技術棧：${catalogCriteria.stack}` });
+      if (catalogCriteria.stack) activeChips.push({ key: 'stack', label: `技術類型：${catalogCriteria.stack}` });
       if (catalogCriteria.tag) activeChips.push({ key: 'tag', label: `標籤：${catalogCriteria.tag}` });
       if (catalogCriteria.collection) {
         const colName = state.index.collectionById.get(catalogCriteria.collection)?.name || catalogCriteria.collection;
-        activeChips.push({ key: 'collection', label: `合集：${colName}` });
+        activeChips.push({ key: 'collection', label: `組合：${colName}` });
       }
       if (catalogCriteria.status) activeChips.push({ key: 'status', label: `狀態：${getStatusLabel(catalogCriteria.status)}` });
       if (catalogCriteria.favOnly) activeChips.push({ key: 'favOnly', label: '只看最愛' });
@@ -859,7 +873,7 @@ async function bootstrap() {
     drawCatalogResults();
   }
 
-  /* ---------- 詳情頁 (Detail + 雙向關聯 + 內嵌 iframe 切換) ---------- */
+  /* ---------- 工具介紹頁 (Detail + 相關工具 + 頁面內試用) ---------- */
   function renderDetail() {
     const detailRoot = document.getElementById('detail-root');
     const relSection = document.getElementById('detail-relations-section');
@@ -874,9 +888,9 @@ async function bootstrap() {
       document.title = '找不到工具 · 配合己用工具包';
       detailRoot.innerHTML = `
         <div class="empty-state">
-          <h1>找不到此工具</h1>
-          <p>該編號可能已刪除或網址有誤，請返回圖鑑庫重新選取。</p>
-          <a class="btn btn-gold" href="${escape(`${rootPath}catalog/`)}">返回全部圖鑑</a>
+          <h1>找不到這個工具</h1>
+          <p>這個工具可能已移除或網址有誤，請回到全部工具清單重新選取。</p>
+          <a class="btn btn-gold" href="${escape(`${rootPath}catalog/`)}">返回全部工具</a>
         </div>`;
       if (relSection) relSection.hidden = true;
       return;
@@ -912,9 +926,9 @@ async function bootstrap() {
             <img src="${escape(thumbSrc)}" alt="${escape(app.name)} 完整畫面截圖" data-thumb-app="${escape(app.id)}">
           </div>
           <div class="detail-stage-bar">
-            <span>來源網域：${escape(domain)}</span>
+            <span>網站網域：${escape(domain)}</span>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-secondary btn-sm" id="detail-toggle-iframe">切換內嵌預覽 (iframe)</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="detail-toggle-iframe">在頁面內試用預覽</button>
               <a class="btn btn-ghost btn-sm" href="${escape(safeUrl)}" target="_blank" rel="noopener noreferrer" data-launch-app="${escape(app.id)}">無法顯示？新分頁開啟 ↗</a>
             </div>
           </div>
@@ -928,7 +942,7 @@ async function bootstrap() {
               <span>${escape(statusLabel)}</span>
             </span>
             <a class="chip chip-cat" href="${escape(`${rootPath}catalog/?category=${encodeURIComponent(app.category)}`)}">${escape(catName)}</a>
-            ${app._localSource ? '<span class="chip chip-stack">本地暫存</span>' : ''}
+            ${app._localSource ? '<span class="chip chip-stack">本機新增</span>' : ''}
           </div>
 
           <h1 class="detail-title">${escape(app.name)}</h1>
@@ -939,7 +953,7 @@ async function bootstrap() {
             <dd><a href="${escape(safeUrl)}" target="_blank" rel="noopener noreferrer" data-launch-app="${escape(app.id)}">${escape(safeUrl)}</a></dd>
             ${
               safeRepo && safeRepo !== '#'
-                ? `<dt>原始碼 Repo</dt><dd><a href="${escape(safeRepo)}" target="_blank" rel="noopener noreferrer">${escape(safeRepo)}</a></dd>`
+                ? `<dt>專案原始碼</dt><dd><a href="${escape(safeRepo)}" target="_blank" rel="noopener noreferrer">${escape(safeRepo)}</a></dd>`
                 : ''
             }
             <dt>搜尋別名</dt>
@@ -954,7 +968,7 @@ async function bootstrap() {
             <button type="button" class="btn btn-secondary" data-toggle-fav="${escape(app.id)}" aria-pressed="${isFav ? 'true' : 'false'}">${isFav ? '★ 已收藏' : '☆ 收藏'}</button>
             <button type="button" class="btn btn-secondary" id="detail-share-btn">分享摘要</button>
             <button type="button" class="btn btn-secondary" id="detail-copy-btn">複製網址</button>
-            <button type="button" class="btn btn-ghost" data-edit-app="${escape(app.id)}">編輯</button>
+            <button type="button" class="btn btn-secondary" data-edit-app="${escape(app.id)}">編輯</button>
             <button type="button" class="btn btn-danger" data-delete-app="${escape(app.id)}">刪除</button>
           </div>
         </div>
@@ -984,7 +998,7 @@ async function bootstrap() {
       } else {
         frame.innerHTML = `<img src="${escape(thumbSrc)}" alt="${escape(app.name)} 完整畫面截圖" data-thumb-app="${escape(app.id)}">`;
         hydrateThumbFallbacks(frame);
-        event.currentTarget.textContent = '切換內嵌預覽 (iframe)';
+        event.currentTarget.textContent = '在頁面內試用預覽';
       }
     });
 

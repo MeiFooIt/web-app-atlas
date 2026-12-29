@@ -157,20 +157,20 @@ export function getRelatedApps(appId, index, limit = 6) {
     }
   }
 
-  // 2. 同工具鏈合集
+  // 2. 同工具組合
   const cols = index.collectionsByApp.get(appId) || [];
   for (const col of cols) {
     const members = index.appsByCollection.get(col.id) || [];
     for (const member of members) {
-      addScore(member.id, 65, `同合集：${col.name}`);
+      addScore(member.id, 65, `同組合：${col.name}`);
     }
   }
 
-  // 3. 共用技術棧
+  // 3. 共用技術類型
   for (const tech of source.stack || []) {
     const peers = index.appsByStack.get(tech) || [];
     for (const peer of peers) {
-      addScore(peer.id, 30, `共用技術：${tech}`);
+      addScore(peer.id, 30, `相近類型：${tech}`);
     }
   }
 
@@ -182,7 +182,7 @@ export function getRelatedApps(appId, index, limit = 6) {
     }
   }
 
-  // 5. 同分類保底，確保零孤島
+  // 5. 同分類保底，確保不孤單
   const catPeers = index.appsByCategory.get(source.category) || [];
   const catObj = index.categoryById.get(source.category);
   const catLabel = catObj ? catObj.name : source.category;
@@ -199,7 +199,7 @@ export function getRelatedApps(appId, index, limit = 6) {
     used.add(appId);
     for (const candidate of index.appById.values()) {
       if (!used.has(candidate.id)) {
-        ranked.push({ app: candidate, score: 1, reasons: ['同圖鑑精選'] });
+        ranked.push({ app: candidate, score: 1, reasons: ['推薦參考'] });
         used.add(candidate.id);
       }
       if (ranked.length >= Math.min(limit, 3)) break;
@@ -210,7 +210,7 @@ export function getRelatedApps(appId, index, limit = 6) {
 }
 
 /**
- * 渲染詳情頁的雙向關聯區塊（所屬合集手風琴、可點擊反向索引標籤、相關工具卡片）。
+ * 渲染詳情頁的相關工具區塊（所屬工具組合、可點擊主題標籤、相關工具卡片）。
  */
 export function renderDetailRelations(container, app, index, renderCardFn, options = {}) {
   if (!container || !app) return;
@@ -258,7 +258,7 @@ export function renderDetailRelations(container, app, index, renderCardFn, optio
                     </a>
                   </div>
                   <div class="collection-app-actions">
-                    <a class="btn btn-secondary btn-sm" href="${esc(`${rootPath}detail/?id=${encodeURIComponent(member.id)}`)}">檢視</a>
+                    <a class="btn btn-secondary btn-sm" href="${esc(`${rootPath}detail/?id=${encodeURIComponent(member.id)}`)}">查看</a>
                   </div>
                 </div>`;
             })
@@ -286,15 +286,15 @@ export function renderDetailRelations(container, app, index, renderCardFn, optio
   container.innerHTML = `
     <div class="section-head">
       <div>
-        <h2>反向索引與雙向關聯</h2>
-        <p class="section-sub">由客戶端即時建立的 O(1) 關聯圖，點擊任一技術棧、標籤或合集即可橫向探索。</p>
+        <h2>探索相關分類與標籤</h2>
+        <p class="section-sub">點選下方標籤或工具組合，快速發掘功能相近的實用小工具。</p>
       </div>
     </div>
 
     ${
       stackChips || tagChips
         ? `<div class="relation-panel">
-            <h3>技術棧與標籤索引</h3>
+            <h3>分類標籤與技術類型</h3>
             <div class="relation-chips">${stackChips}${tagChips}</div>
           </div>`
         : ''
@@ -303,7 +303,7 @@ export function renderDetailRelations(container, app, index, renderCardFn, optio
     ${
       collectionAccordions
         ? `<div class="section">
-            <div class="section-head"><div><h2>所屬工具鏈合集</h2></div></div>
+            <div class="section-head"><div><h2>所屬常用工具組合</h2></div></div>
             ${collectionAccordions}
           </div>`
         : ''
@@ -314,8 +314,8 @@ export function renderDetailRelations(container, app, index, renderCardFn, optio
         ? `<div class="section">
             <div class="section-head">
               <div>
-                <h2>相關與同系列工具</h2>
-                <p class="section-sub">自動整合雙向關聯、同合集、共用技術與同分類工具，確保零孤島。</p>
+                <h2>相關與用途相近工具</h2>
+                <p class="section-sub">自動整理同組合、同主題或用途相近的小工具。</p>
               </div>
               <a class="section-link" href="${esc(`${rootPath}catalog/?category=${encodeURIComponent(app.category)}`)}">瀏覽同分類 →</a>
             </div>
