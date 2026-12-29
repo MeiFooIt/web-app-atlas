@@ -9,6 +9,26 @@
     { "id": "study", "name": "學習與進修", "icon": "❖", "desc": "專業理論、自學天書與知識庫" },
     { "id": "youth", "name": "帶組與輔導", "icon": "❋", "desc": "青少年活動、個案工具與社區資源" }
   ],
-  "collections": [],
-  "apps": []
+ "collections": [],
+  "apps": [
+    {
+      "id": "app-001",
+      "code": "#001",
+      "name": "PG01ABC快印",
+      "url": "https://meifooit.github.io/PG01ABC/",
+      "repoUrl": "",
+      "category": "productivity",
+      "tags": [],
+      "aliases": [],
+      "stack": [],
+      "description": "月底清數專用、輸入活動編號、快速生成報告",
+      "notes": "",
+      "thumb": "assets/thumbs/app-001.webp",
+      "status": "checking",
+      "lastChecked": "",
+      "createdAt": "2026-12-29",
+      "pinnedDefault": true,
+      "relatedIds": []
+    }
+  ]
 }
