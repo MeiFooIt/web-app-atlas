@@ -147,25 +147,6 @@
     },
     {
       "id": "app-007",
-      "code": "#007",
-      "name": "PG01ABC快印",
-      "url": "https://meifooit.github.io/PG01ABC/",
-      "repoUrl": "",
-      "category": "productivity",
-      "tags": [],
-      "aliases": [],
-      "stack": [],
-      "description": "月底清數專用、輸入活動編號、快速生成報告",
-      "notes": "",
-      "thumb": "assets/thumbs/app-007.webp",
-      "status": "checking",
-      "lastChecked": "",
-      "createdAt": "2026-12-29",
-      "pinnedDefault": true,
-      "relatedIds": []
-    },
-    {
-      "id": "app-008",
       "code": "#008",
       "name": "3D打印自助系統",
       "url": "https://3d-system-v2.netlify.app/",
@@ -184,7 +165,7 @@
       "relatedIds": []
     },
     {
-      "id": "app-009",
+      "id": "app-008",
       "code": "#009",
       "name": "ACT × 基模治療：青少年心理健康實務天書",
       "url": "https://hk-youth-act-schema.cloud.run/",
